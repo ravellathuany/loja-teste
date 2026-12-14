@@ -12,7 +12,7 @@ services:
   api:
     build: ./api
     # Mesmo nome de imagem em todos os clones: a imagem é construída uma vez e reaproveitada.
-    image: lojateste-api:local
+    image: lojateste-api:quebrado
     env_file: api/.env
     environment:
       APP_MODO: real
