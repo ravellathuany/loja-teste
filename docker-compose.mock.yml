@@ -1,0 +1,14 @@
+# Mocks: troca as integrações externas por serviços locais. Usado por "make deploy-test".
+services:
+  api:
+    environment:
+      APP_MODO: mock
+      PAGAMENTOS_URL: http://pagamentos-mock/status.json
+    depends_on:
+      pagamentos-mock:
+        condition: service_started
+
+  pagamentos-mock:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./mocks/pagamentos:/usr/share/nginx/html:ro
