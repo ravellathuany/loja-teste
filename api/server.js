@@ -2,7 +2,7 @@
 const http = require('node:http');
 const sql = require('mssql');
 
-const VERSAO_API = '1';
+const VERSAO_API = '2';
 
 const configBanco = {
   server: process.env.DB_HOST || 'db',
