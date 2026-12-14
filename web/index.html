@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Loja Teste</title>
+  <script src="config.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; background: #f6f7fb; color: #1d2230; }
+    h1 { margin: 0 0 .25rem; }
+    .chips span { display: inline-block; margin: .25rem .35rem .25rem 0; padding: .2rem .6rem; border-radius: 99px; background: #e3e8f5; font-size: .9rem; }
+    .chips .mock { background: #ffe3b3; } .chips .real { background: #cdeccf; } .chips .erro { background: #f9c9c9; }
+    section { background: #fff; border-radius: 10px; padding: 1rem 1.25rem; margin-top: 1rem; box-shadow: 0 1px 3px #0001; }
+    table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid #eee; }
+    pre { background: #f0f2f7; padding: .5rem; border-radius: 6px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1 id="titulo">Loja Teste</h1>
+  <div class="chips" id="chips">Carregando...</div>
+
+  <section>
+    <h2>Dados do banco</h2>
+    <p id="info"></p>
+    <table id="produtos"><thead><tr><th>#</th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Origem</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section>
+    <h2>Integração de pagamentos</h2>
+    <pre id="pagamentos"></pre>
+  </section>
+
+  <script>
+    const json = (u) => fetch(u).then((r) => r.json()).catch((e) => ({ erro: e.message }));
+    const chip = (texto, classe = '') => `<span class="${classe}">${texto}</span>`;
+    (async () => {
+      const [branch, saude, versao, info, produtos, pag] = await Promise.all([
+        fetch('branch.txt').then((r) => (r.ok ? r.text() : '?')).catch(() => '?'),
+        json('/api/saude'), json('/api/versao'), json('/api/info'), json('/api/produtos'), json('/api/pagamentos'),
+      ]);
+      const cfg = window.LOJA || {};
+      document.getElementById('chips').innerHTML = [
+        chip(`Branch: ${branch.trim()}`),
+        chip(`Modo: ${saude.modo || 'API fora do ar'}`, saude.modo === 'mock' ? 'mock' : saude.modo ? 'real' : 'erro'),
+        chip(`API v${versao.versao || '?'}`),
+        chip(`Projeto Docker: ${cfg.projetoDocker || '(config.js não gerado)'}`),
+        chip(`APP_URL: ${cfg.appUrl || '?'}`, cfg.appUrl && cfg.appUrl !== location.origin ? 'erro' : ''),
+      ].join('');
+      document.getElementById('info').textContent = info.erro
+        ? `Erro: ${info.erro}`
+        : `Banco criado em ${info.criado_em} · dados: ${info.dados}`;
+      document.querySelector('#produtos tbody').innerHTML = Array.isArray(produtos) && produtos.length
+        ? produtos.map((p) => `<tr><td>${p.id}</td><td>${p.nome}</td><td>${p.categoria || ''}</td><td>R$ ${p.preco}</td><td>${p.origem}</td></tr>`).join('')
+        : '<tr><td colspan="5">Nenhum produto (rode o populate ou carregue um dump).</td></tr>';
+      document.getElementById('pagamentos').textContent = JSON.stringify(pag, null, 2);
+    })();
+  </script>
+</body>
+</html>
