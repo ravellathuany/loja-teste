@@ -21,6 +21,7 @@ services:
         condition: service_healthy
 
   db:
+    container_name: lojateste-db
     image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
     environment:
       ACCEPT_EULA: "Y"
@@ -33,7 +34,7 @@ services:
       CARREGAR_DADOS_INICIAIS: ${CARREGAR_DADOS_INICIAIS:-1}
     ports:
       # Publicada para acessar pelo DBeaver.
-      - "${DB_PORT:-1433}:1433"
+      - "1433:1433"
     volumes:
       - dados-db:/var/opt/mssql
       - ./db/init:/docker-entrypoint-initdb.d:ro
